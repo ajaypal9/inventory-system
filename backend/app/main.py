@@ -9,14 +9,15 @@ from app.routers.customers import router as customers_router
 from app.routers.orders import router as orders_router
 from app.schemas.schemas import DashboardStats, ProductResponse
 
-# Create tables
-Base.metadata.create_all(bind=engine)
-
 app = FastAPI(
     title="Inventory & Order Management API",
     version="1.0.0",
     description="Full-stack inventory management system"
 )
+
+@app.on_event("startup")
+def on_startup():
+    Base.metadata.create_all(bind=engine)
 
 app.add_middleware(
     CORSMiddleware,
@@ -30,16 +31,13 @@ app.include_router(products_router)
 app.include_router(customers_router)
 app.include_router(orders_router)
 
-
 @app.get("/")
 def root():
     return {"message": "Inventory & Order Management API", "version": "1.0.0"}
 
-
 @app.get("/health")
 def health():
     return {"status": "ok"}
-
 
 @app.get("/dashboard", response_model=DashboardStats)
 def get_dashboard(db: Session = Depends(get_db)):
